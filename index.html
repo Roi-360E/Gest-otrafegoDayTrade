@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROI-360 - Tráfego Pago para Grupo VIP de Day Trade</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Scripts for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        /* Custom styles to apply the Inter font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #f5f5f5;
+        }
+        /* Custom gradient for headlines and highlights */
+        .gradient-text {
+            background: linear-gradient(90deg, #4f46e5, #c026d3); /* Indigo to Purple */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .cta-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+        .cta-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(192, 38, 211, 0.5);
+        }
+        .cta-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            background: #374151; /* gray-700 */
+        }
+        .feature-card, .price-card, .contract-card {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            border-color: #4f46e5;
+            transform: translateY(-5px);
+        }
+
+        /* Contract & Checkout Styles */
+        .tab-button.active {
+            border-color: #4f46e5; /* Indigo */
+            color: #818cf8; /* Light Indigo */
+            background-color: rgba(79, 70, 229, 0.1);
+        }
+        .signature-canvas {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background-color: #f8fafc;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+            color: #f5f5f5;
+            background-color: #1f2937; /* Gray 800 */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        #notification-toast {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px; border-radius: 8px;
+            color: white; font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+            z-index: 1000;
+        }
+        #notification-toast.show {
+            opacity: 1; visibility: visible;
+            transform: translate(-50%, -10px);
+        }
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+    <div id="notification-toast"></div>
+
+    <!-- Header -->
+    <header class="py-4 px-6 md:px-10 flex justify-between items-center sticky top-0 z-50 bg-black/50 backdrop-blur-lg border-b border-gray-800">
+        <h1 class="text-2xl font-bold text-white">ROI-<span class="gradient-text">360</span></h1>
+        <a href="#pricing" class="cta-button bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-semibold py-2 px-6 rounded-lg shadow-lg">
+            Ver Plano
+        </a>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Hero Section -->
+        <section class="text-center py-20 md:py-32 px-4">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl md:text-6xl font-black tracking-tight leading-tight mb-6">
+                    Pare de Vender Sinais. <span class="gradient-text">Comece a Vender Resultados Reais no seu Grupo VIP.</span>
+                </h2>
+                <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10">
+                    Como gestor de tráfego, minha função é clara: usar o poder do Instagram e Facebook para encontrar traders dispostos a pagar pelo seu conhecimento e encher seu grupo VIP com clientes compradores.
+                </p>
+                <a href="#pricing" class="cta-button inline-block bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-bold text-xl py-4 px-10 rounded-lg shadow-xl">
+                    Quero Clientes no Meu VIP
+                </a>
+            </div>
+        </section>
+
+        <!-- Problem Section -->
+        <section id="problem" class="py-20 px-4 bg-black">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl md:text-4xl font-bold mb-4">Seu cliente está cansado de perder dinheiro. E você também.</h3>
+                    <p class="text-gray-400 max-w-3xl mx-auto">Atrair o público certo para um produto de Day Trade é um desafio. O mercado está cheio de amadores, e o seu papel é focar na estratégia, não em filtrar curiosos.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Pain Point 1 -->
+                    <div class="feature-card p-6 rounded-xl">
+                        <div class="text-indigo-400 mb-4">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Leads que só Especulam</h4>
+                        <p class="text-gray-400 text-sm">Seu funil está cheio de gente que quer "dicas grátis", mas some na hora de investir no grupo VIP.</p>
+                    </div>
+                    <!-- Pain Point 2 -->
+                    <div class="feature-card p-6 rounded-xl">
+                        <div class="text-indigo-400 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Público Desalinhado</h4>
+                        <p class="text-gray-400 text-sm">Os anúncios atraem pessoas sem capital ou mentalidade para realmente lucrar com seus sinais.</p>
+                    </div>
+                    <!-- Pain Point 3 -->
+                    <div class="feature-card p-6 rounded-xl">
+                        <div class="text-indigo-400 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Custo de Aquisição Alto</h4>
+                        <p class="text-gray-400 text-sm">O valor para adquirir um cliente pagante está tão alto que corrói o lucro do seu cliente.</p>
+                    </div>
+                    <!-- Pain Point 4 -->
+                    <div class="feature-card p-6 rounded-xl">
+                        <div class="text-indigo-400 mb-4">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2">Foco Dividido</h4>
+                        <p class="text-gray-400 text-sm">Enquanto você tenta gerenciar anúncios, seu cliente perde oportunidades no mercado. Cada um no seu quadrado.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Solution Section -->
+        <section id="solution" class="py-20 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-16">
+                    <h3 class="text-3xl md:text-4xl font-bold mb-4">A Solução: <span class="gradient-text">Tráfego de Conversão para Grupos VIP</span></h3>
+                    <p class="text-gray-400 max-w-3xl mx-auto">Meu trabalho é construir uma ponte direta entre os anúncios e a tela de pagamento do grupo VIP do seu cliente.</p>
+                </div>
+                <div class="relative">
+                    <div class="hidden md:block absolute top-6 bottom-6 left-1/2 w-0.5 -translate-x-1/2 bg-gray-700 border border-dashed border-gray-600"></div>
+                    <div class="relative md:flex w-full mb-16">
+                        <div class="md:w-1/2 flex justify-end md:pr-16"><div class="p-6 bg-gray-900 border border-gray-800 rounded-xl max-w-sm text-right"><h4 class="text-xl font-bold mb-2 text-indigo-400">1. Avatar Comprador</h4><p class="text-gray-300">Definimos o perfil exato do trader que não apenas entende o valor do grupo VIP, mas tem o capital para investir e lucrar.</p></div></div><div class="md:w-1/2"></div><div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-indigo-600 border-4 border-gray-800 items-center justify-center text-white font-bold text-xl z-10">1</div>
+                    </div>
+                    <div class="relative md:flex w-full mb-16">
+                        <div class="md:w-1/2"></div><div class="md:w-1/2 flex justify-start md:pl-16"><div class="p-6 bg-gray-900 border border-gray-800 rounded-xl max-w-sm"><h4 class="text-xl font-bold mb-2 text-indigo-400">2. Oferta Irresistível</h4><p class="text-gray-300">Estruturamos os anúncios para vender o resultado final: lucro e consistência. O grupo é apenas o veículo.</p></div></div><div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-indigo-600 border-4 border-gray-800 items-center justify-center text-white font-bold text-xl z-10">2</div>
+                    </div>
+                    <div class="relative md:flex w-full mb-16">
+                        <div class="md:w-1/2 flex justify-end md:pr-16"><div class="p-6 bg-gray-900 border border-gray-800 rounded-xl max-w-sm text-right"><h4 class="text-xl font-bold mb-2 text-indigo-400">3. Otimização por ROI</h4><p class="text-gray-300">Meu foco não é o Custo por Lead, é o Retorno Sobre o Investimento. Ajusto as campanhas para maximizar as vendas do grupo.</p></div></div><div class="md:w-1/2"></div><div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-indigo-600 border-4 border-gray-800 items-center justify-center text-white font-bold text-xl z-10">3</div>
+                    </div>
+                    <div class="relative md:flex w-full">
+                        <div class="md:w-1/2"></div><div class="md:w-1/2 flex justify-start md:pl-16"><div class="p-6 bg-gray-900 border border-gray-800 rounded-xl max-w-sm"><h4 class="text-xl font-bold mb-2 text-indigo-400">4. Escala de Vendas</h4><p class="text-gray-300">Com o funil validado, o trabalho do seu cliente é simples: entregar o conteúdo prometido e ver o grupo VIP crescer com clientes pagantes.</p></div></div><div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-indigo-600 border-4 border-gray-800 items-center justify-center text-white font-bold text-xl z-10">4</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-20 px-4 bg-black">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl md:text-4xl font-bold mb-4">Investimento Focado em Resultados</h3>
+                    <p class="text-gray-400 max-w-3xl mx-auto">Um plano único para alinhar nossos interesses: fazer seu cliente vender mais.</p>
+                </div>
+                <div class="flex justify-center">
+                    <div class="price-card p-8 rounded-2xl flex flex-col max-w-md border-2 border-indigo-600">
+                        <h4 class="text-2xl font-bold text-indigo-400 mb-2">Plano de Gestão VIP</h4>
+                        <p class="text-gray-300 mb-6">Transforme anúncios em clientes pagantes.</p>
+                        <div class="mb-6"><p class="text-gray-400 text-sm">Mensalidade de gestão</p><p class="text-4xl font-black text-white">R$1.500<span class="text-xl font-medium text-gray-400">/mês</span></p></div>
+                        <ul class="space-y-4 text-gray-300 flex-grow mb-8">
+                            <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Estratégia de Funil de Venda Direta</li>
+                            <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Gestão de Anúncios Focada em Conversão</li>
+                            <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Copywriting e Criativos de Alta Performance</li>
+                            <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Otimização Contínua para Vendas</li>
+                            <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Relatórios de ROI (Retorno/Investimento)</li>
+                            <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Alinhamento Estratégico Contínuo</li>
+                        </ul>
+                        <button data-plan="roi_360_vip" class="cta-button w-full text-center bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-bold py-3 px-8 rounded-lg mt-auto" disabled>
+                            Inicializando...
+                        </button>
+                    </div>
+                </div>
+                 <p class="text-center text-gray-500 mt-8 text-sm">* O valor do investimento em anúncios (orçamento de tráfego) não está incluso na mensalidade.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- CONTRACT & CHECKOUT SECTIONS (Initially Hidden) -->
+    <section id="contract-section" class="hidden container mx-auto p-4 md:p-8">
+        <div class="contract-card p-4 sm:p-8">
+            <header class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold gradient-text">Contrato de Prestação de Serviços</h1>
+                <p id="contract-header-subtitle" class="text-gray-400 mt-2">Seu Cliente & ROI-360</p>
+            </header>
+            <nav id="contract-tabs" class="flex flex-wrap border-b border-gray-700 mb-6">
+                <button data-tab="overview" class="tab-button active text-sm sm:text-base font-medium py-3 px-3 sm:px-5 border-b-2 border-transparent">Visão Geral</button>
+                <button data-tab="parties" class="tab-button text-sm sm:text-base font-medium py-3 px-3 sm:px-5 border-b-2 border-transparent">Partes</button>
+                <button data-tab="services" class="tab-button text-sm sm:text-base font-medium py-3 px-3 sm:px-5 border-b-2 border-transparent">Serviços</button>
+                <button data-tab="financial" class="tab-button text-sm sm:text-base font-medium py-3 px-3 sm:px-5 border-b-2 border-transparent">Financeiro</button>
+                <button data-tab="term" class="tab-button text-sm sm:text-base font-medium py-3 px-3 sm:px-5 border-b-2 border-transparent">Prazo</button>
+                <button data-tab="signatures" class="tab-button text-sm sm:text-base font-medium py-3 px-3 sm:px-5 border-b-2 border-transparent">Assinaturas</button>
+            </nav>
+            <main id="contract-content"><!-- Contract content will be populated by JS --></main>
+        </div>
+    </section>
+
+    <section id="checkout-section" class="hidden container mx-auto p-4 md:p-8">
+           <div class="contract-card p-4 sm:p-8 max-w-2xl mx-auto">
+               <header class="text-center mb-8">
+                   <h1 class="text-3xl md:text-4xl font-bold gradient-text">Finalizar Pagamento</h1>
+                   <p id="checkout-summary" class="text-gray-400 mt-2">Plano selecionado: <span class="font-bold text-indigo-400"></span></p>
+               </header>
+               <div class="flex justify-center">
+                   <div id="pix-container" class="p-6 rounded-lg bg-black text-center w-full md:w-2/3">
+                       <!-- PIX content will be populated by JS -->
+                   </div>
+               </div>
+               <div class="text-center mt-8">
+                   <button id="back-to-proposal-btn" class="text-indigo-400 hover:text-indigo-300">&larr; Voltar para o Plano</button>
+               </div>
+           </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-8 px-4 border-t border-gray-800">
+        <div class="max-w-5xl mx-auto text-center text-gray-500">
+            <p class="font-bold text-lg mb-2">ROI-360</p>
+            <p>&copy; 2024 ROI-360. Todos os direitos reservados.</p>
+            <p>Gerando clientes pagantes para traders de elite.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let db, auth, userId;
+        let selectedPlan = {};
+        let currentClientData = null;
+
+        const planDetails = {
+            roi_360_vip: { 
+                name: "Plano de Gestão VIP", 
+                priceText: "R$1.500/mês", 
+                checkoutPrice: 1500.00, 
+                financialClause: "O CONTRATANTE (seu cliente) pagará ao CONTRATADO (ROI-360) o valor mensal de <strong>R$1.500,00 (mil e quinhentos reais)</strong> pela gestão de tráfego. O investimento em anúncios é de responsabilidade do CONTRATANTE.", 
+                services: [
+                    "Estratégia de Funil de Venda Direta",
+                    "Gestão de Anúncios Focada em Conversão (Instagram & Facebook)",
+                    "Copywriting e Criativos de Alta Performance",
+                    "Otimização Contínua para Vendas",
+                    "Relatórios de ROI (Retorno Sobre o Investimento)",
+                    "Alinhamento Estratégico Contínuo via WhatsApp"
+                ],
+                buttonText: "Contratar Gestão de Tráfego",
+                checkoutLink: "https://invoice.infinitepay.io/plans/empreendimentosroi360/NpUkdtvkf" // <-- LINK ATUALIZADO
+            }
+        };
+
+        const mainContent = document.getElementById('main-content');
+        const contractSection = document.getElementById('contract-section');
+        const checkoutSection = document.getElementById('checkout-section');
+        const notificationToast = document.getElementById('notification-toast');
+
+        function showNotification(message, type = 'info', duration = 4000) {
+            notificationToast.textContent = message;
+            notificationToast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-6 py-3 rounded-lg text-white font-semibold shadow-lg transition-all duration-300 show`;
+            notificationToast.classList.add(type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-indigo-500');
+            setTimeout(() => { notificationToast.className = notificationToast.className.replace('show', ''); }, duration);
+        }
+
+        async function initializeFirebase() {
+            const FALLBACK_CONFIG = {
+                apiKey: "AIzaSyAZmxW3HBCmvXeUR8cmszIWXmUM-2-9ueo",
+                authDomain: "contrato-839eb.firebaseapp.com",
+                projectId: "contrato-839eb",
+                storageBucket: "contrato-839eb.appspot.com",
+                messagingSenderId: "257509711471",
+                appId: "1:257509711471:web:bcd069639d845fd88db79a",
+                measurementId: "G-YGDLSEV3H4"
+            };
+
+            try {
+                const firebaseConfig = typeof window.__firebase_config !== 'undefined'
+                    ? JSON.parse(window.__firebase_config)
+                    : FALLBACK_CONFIG;
+
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                onAuthStateChanged(auth, user => {
+                    if (user) {
+                        userId = user.uid;
+                        console.log("Authenticated with UID:", userId);
+                        document.querySelectorAll('button[data-plan]').forEach(button => {
+                            const planKey = button.getAttribute('data-plan');
+                            button.disabled = false;
+                            button.textContent = planDetails[planKey].buttonText;
+                        });
+                    } else {
+                        userId = null;
+                        console.log("User is signed out.");
+                        showNotification("Não foi possível autenticar a sessão. Tente recarregar a página.", "error", 6000);
+                    }
+                });
+
+                if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+                    await signInWithCustomToken(auth, window.__initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                showNotification("Erro ao conectar com o sistema de contratos.", "error");
+            }
+        }
+
+        function setupContract(planKey) {
+            selectedPlan = planDetails[planKey];
+            mainContent.classList.add('hidden');
+            contractSection.classList.remove('hidden');
+            checkoutSection.classList.add('hidden');
+
+            const contractContent = document.getElementById('contract-content');
+            contractContent.innerHTML = `
+                <!-- Overview -->
+                <section id="overview" class="tab-content prose max-w-none text-gray-300">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-black p-6 rounded-lg"><h3 class="font-bold text-lg mb-2 text-indigo-400">Objeto Principal</h3><p>Gestão de Tráfego para Venda de Acesso a Grupo VIP.</p></div>
+                        <div class="bg-black p-6 rounded-lg"><h3 class="font-bold text-lg mb-2 text-indigo-400">Valor</h3><p class="text-xl font-bold">${selectedPlan.priceText}</p></div>
+                        <div class="bg-black p-6 rounded-lg"><h3 class="font-bold text-lg mb-2 text-indigo-400">Prazo do Contrato</h3><p class="text-xl font-bold">Mensal (sem fidelidade)</p></div>
+                    </div>
+                </section>
+                <!-- Parties -->
+                <section id="parties" class="tab-content hidden"><div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="border border-gray-700 rounded-lg p-6">
+                        <h3 class="font-bold text-xl mb-4 text-indigo-400">CONTRATANTE (Seu Cliente Trader)</h3>
+                        <div id="contratante-form" class="form-section space-y-4">
+                            <div class="input-group"><label for="input-nome-completo">Nome Completo/Razão Social:</label><input type="text" id="input-nome-completo" required></div>
+                            <div class="input-group"><label for="input-cnpj">CPF/CNPJ:</label><input type="text" id="input-cnpj" required placeholder="00.000.000/0000-00"></div>
+                            <div class="input-group"><label for="input-endereco">Endereço Completo:</label><input type="text" id="input-endereco"></div>
+                            <div class="input-group"><label for="input-email">E-mail de Contato:</label><input type="email" id="input-email" required></div>
+                            <button id="save-data-btn" class="mt-4 cta-button w-full text-center bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-bold py-2 px-6 rounded-lg">Salvar Dados do Contratante</button>
+                        </div>
+                    </div>
+                    <div class="border border-gray-700 rounded-lg p-6 text-gray-300"><h3 class="font-bold text-xl mb-4 text-indigo-400">CONTRATADO (Gestor de Tráfego)</h3><p><strong>Nome:</strong> ROI-360 (Matheus Henrique Laurindo)</p><p><strong>CNPJ/CPF:</strong> 100.936.909-16</p><p><strong>Endereço:</strong> Rua Aquidabã, 199, Escola Agrícola, Blumenau, SC, 89037-740</p><p><strong>E-mail:</strong> laurindomatheus40@gmail.com</p></div>
+                </div></section>
+                <!-- Services -->
+                <section id="services" class="tab-content hidden prose max-w-none text-gray-300"><h2 class="text-indigo-400">CLÁUSULA 1 – OBJETO</h2><p>O objeto é a prestação de serviços de Gestão de Tráfego Pago (Facebook/Instagram Ads) com o objetivo de gerar vendas diretas para o grupo VIP de Day Trade do CONTRATANTE. Os serviços incluem:</p><ul id="service-list" class="list-disc list-inside space-y-2">${selectedPlan.services.map(s => `<li>${s}</li>`).join('')}</ul></section>
+                <!-- Financial -->
+                <section id="financial" class="tab-content hidden prose max-w-none text-gray-300"><h2 class="text-indigo-400">CLÁUSULA 2 – VALOR E PAGAMENTO</h2><p>${selectedPlan.financialClause}</p></section>
+                <!-- Term & Termination -->
+                <section id="term" class="tab-content hidden prose max-w-none text-gray-300"><h2 class="text-indigo-400">CLÁUSULA 3 – PRAZO E RESCISÃO</h2><p>Este contrato tem vigência mensal, renovado automaticamente. A rescisão por qualquer uma das partes pode ser feita a qualquer momento, com aviso prévio de 7 dias antes da data de renovação, sem multas.</p></section>
+                <!-- Signatures -->
+                <section id="signatures" class="tab-content hidden prose max-w-none text-gray-300"><p>As partes, de pleno acordo, assinam o presente Contrato.</p><p id="signature-date-location" class="font-semibold">Blumenau/SC, ${new Date().toLocaleDateString('pt-BR')}</p><div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-12 text-center"><div><p class="text-lg">Assinatura do Contratante:</p><div class="mt-4 flex flex-col items-center"><canvas id="signature-canvas" class="signature-canvas w-full max-w-sm h-32 rounded-md"></canvas><button id="clear-signature-btn" class="mt-2 text-sm text-gray-400 hover:text-white">Limpar</button></div></div><div><p class="text-lg">Assinatura do Contratado:</p><div class="mt-4 text-2xl font-serif italic text-indigo-300">ROI-360</div></div></div><div class="text-center mt-12"><button id="proceed-to-checkout-btn" class="cta-button inline-flex items-center bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-bold text-lg px-10 py-4 rounded-lg"><span id="btn-text">Assinar, Gerar PDF e Pagar</span><div id="btn-spinner" class="hidden spinner w-5 h-5 border-2 border-white border-t-transparent rounded-full ml-3"></div></button></div></section>
+            `;
+
+            document.querySelectorAll('#contract-tabs .tab-button').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    const targetId = e.currentTarget.getAttribute('data-tab');
+                    document.querySelectorAll('#contract-tabs .tab-button').forEach(t => t.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    document.querySelectorAll('#contract-content .tab-content').forEach(content => {
+                        content.classList.toggle('hidden', content.id !== targetId);
+                    });
+                });
+            });
+            
+            document.getElementById('save-data-btn').addEventListener('click', saveContractorData);
+            
+            const cnpjInput = document.getElementById('input-cnpj');
+            cnpjInput.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length > 14) value = value.slice(0, 14);
+                
+                if (value.length > 11) { // CNPJ
+                    value = value.replace(/^(\d{2})(\d)/, '$1.$2');
+                    value = value.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+                    value = value.replace(/\.(\d{3})(\d)/, '.$1/$2');
+                    value = value.replace(/(\d{4})(\d)/, '$1-$2');
+                } else { // CPF
+                    value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                    value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                    value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                }
+                e.target.value = value;
+            });
+
+            const signatureCanvas = document.getElementById('signature-canvas');
+            const signatureCtx = signatureCanvas.getContext('2d');
+            let drawing = false;
+            const getCoords = (e) => {
+                const rect = signatureCanvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            }
+            const startDrawing = (e) => { e.preventDefault(); drawing = true; const { x, y } = getCoords(e); signatureCtx.moveTo(x, y); };
+            const endDrawing = () => { drawing = false; signatureCtx.beginPath(); };
+            const draw = (e) => {
+                if (!drawing) return;
+                e.preventDefault();
+                const { x, y } = getCoords(e);
+                signatureCtx.lineWidth = 2; signatureCtx.lineCap = 'round'; signatureCtx.strokeStyle = '#000000';
+                signatureCtx.lineTo(x, y); signatureCtx.stroke(); signatureCtx.beginPath(); signatureCtx.moveTo(x, y);
+            };
+            signatureCanvas.addEventListener('mousedown', startDrawing);
+            signatureCanvas.addEventListener('mouseup', endDrawing);
+            signatureCanvas.addEventListener('mousemove', draw);
+            signatureCanvas.addEventListener('mouseout', endDrawing);
+            signatureCanvas.addEventListener('touchstart', startDrawing);
+            signatureCanvas.addEventListener('touchend', endDrawing);
+            signatureCanvas.addEventListener('touchmove', draw);
+            document.getElementById('clear-signature-btn').addEventListener('click', () => {
+                signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+            });
+
+            document.getElementById('proceed-to-checkout-btn').addEventListener('click', finalizeContract);
+            document.querySelector('#contract-tabs .tab-button[data-tab="overview"]').click();
+            window.scrollTo(0, 0);
+        }
+
+        function saveContractorData() {
+            const data = {
+                nomeCompleto: document.getElementById('input-nome-completo').value,
+                cnpj: document.getElementById('input-cnpj').value,
+                endereco: document.getElementById('input-endereco').value,
+                email: document.getElementById('input-email').value,
+            };
+
+            if (!data.nomeCompleto || !data.cnpj || !data.email) {
+                showNotification("Preencha Nome, CNPJ/CPF e E-mail.", "error");
+                return;
+            }
+            
+            currentClientData = data;
+            showNotification("Dados do contratante salvos com sucesso!", "success");
+            document.querySelector('[data-tab="services"]').click();
+        }
+
+        async function generateContractPDF(clientData, signatureDataURL) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+            const margins = { top: 25, bottom: 20, left: 25, right: 25 };
+            const usableWidth = doc.internal.pageSize.width - margins.left - margins.right;
+            let y = margins.top;
+            const lineSpacing = 7;
+
+            const checkPageBreak = (neededHeight = 20) => {
+                if (y + neededHeight > doc.internal.pageSize.height - margins.bottom) {
+                    doc.addPage();
+                    y = margins.top;
+                }
+            };
+
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            doc.text("CONTRATO DE PRESTAÇÃO DE SERVIÇOS", doc.internal.pageSize.width / 2, y, { align: 'center' });
+            y += lineSpacing * 2;
+
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text("DAS PARTES", margins.left, y);
+            y += lineSpacing;
+
+            doc.setFont('helvetica', 'normal');
+            let partiesText = `CONTRATANTE: ${clientData.nomeCompleto}, pessoa jurídica/física, inscrita no CNPJ/CPF sob o nº ${clientData.cnpj}, com sede em ${clientData.endereco}, doravante denominada simplesmente CONTRATANTE.`;
+            let splitText = doc.splitTextToSize(partiesText, usableWidth);
+            doc.text(splitText, margins.left, y);
+            y += (splitText.length * lineSpacing) + (lineSpacing / 2);
+            
+            partiesText = `CONTRATADO: ROI-360 (Matheus Henrique Laurindo), inscrito no CPF sob o nº 100.936.909-16, com sede na Rua Aquidabã, 199, Escola Agrícola, Blumenau, SC, CEP 89037-740, doravante denominado simplesmente CONTRATADO.`;
+            splitText = doc.splitTextToSize(partiesText, usableWidth);
+            doc.text(splitText, margins.left, y);
+            y += (splitText.length * lineSpacing) + lineSpacing;
+
+            const addClause = (title, text) => {
+                checkPageBreak(30);
+                doc.setFont('helvetica', 'bold');
+                doc.text(title, margins.left, y);
+                y += lineSpacing;
+                doc.setFont('helvetica', 'normal');
+                const splitClause = doc.splitTextToSize(text, usableWidth);
+                doc.text(splitClause, margins.left, y);
+                y += (splitClause.length * lineSpacing) + lineSpacing;
+            };
+            
+            const financialClauseText = selectedPlan.financialClause.replace(/<strong>/g, '').replace(/<\/strong>/g, '');
+
+            addClause("CLÁUSULA PRIMEIRA - DO OBJETO", `O presente contrato tem como objeto a prestação de serviços de Gestão de Tráfego Pago com foco em conversão, conforme detalhado no ${selectedPlan.name}. Os serviços incluem: ${selectedPlan.services.join(', ')}.`);
+            addClause("CLÁUSULA SEGUNDA - DO VALOR E DA FORMA DE PAGAMENTO", financialClauseText);
+            addClause("CLÁUSULA TERCEIRA - DO PRAZO E DA RESCISÃO", "Este contrato tem vigência mensal, renovado automaticamente. A rescisão por qualquer uma das partes pode ser feita a qualquer momento, com aviso prévio de 7 dias antes da data de renovação, sem multas.");
+            addClause("CLÁUSULA QUARTA - DAS OBRIGAÇÕES", "O CONTRATADO se compromete a prestar os serviços com zelo e profissionalismo. O CONTRATANTE se compromete a fornecer as informações e acessos necessários e a realizar os pagamentos pontualmente.");
+            addClause("CLÁUSULA QUINTA - DO FORO", "Fica eleito o foro da comarca de Blumenau/SC para dirimir quaisquer controvérsias oriundas do presente contrato.");
+
+            checkPageBreak(60);
+            y += lineSpacing * 2;
+            const dateText = `Blumenau/SC, ${new Date().toLocaleDateString('pt-BR')}.`;
+            doc.text(dateText, doc.internal.pageSize.width / 2, y, { align: 'center' });
+            y += lineSpacing * 4;
+
+            const signatureY = y;
+            const signatureWidth = 70;
+            const contractorX = margins.left + (usableWidth / 4) - (signatureWidth / 2);
+            const contractedX = margins.left + (usableWidth * 3 / 4) - (signatureWidth / 2);
+
+            if (signatureDataURL) {
+                doc.addImage(signatureDataURL, 'PNG', contractorX, signatureY, signatureWidth, 25);
+            }
+            doc.line(contractorX, signatureY + 30, contractorX + signatureWidth, signatureY + 30);
+            doc.text(clientData.nomeCompleto, contractorX + signatureWidth / 2, signatureY + 35, { align: 'center' });
+            doc.text("CONTRATANTE", contractorX + signatureWidth / 2, signatureY + 40, { align: 'center' });
+
+            doc.setFont('helvetica', 'italic');
+            doc.text('ROI-360', contractedX + signatureWidth/2, signatureY + 25, {align: 'center'});
+            doc.setFont('helvetica', 'normal');
+            doc.line(contractedX, signatureY + 30, contractedX + signatureWidth, signatureY + 30);
+            doc.text('ROI-360', contractedX + signatureWidth / 2, signatureY + 35, { align: 'center' });
+            doc.text("CONTRATADO", contractedX + signatureWidth / 2, signatureY + 40, { align: 'center' });
+
+            doc.save(`Contrato_${clientData.nomeCompleto.replace(/\s/g, '_')}.pdf`);
+            return doc.output('datauristring');
+        }
+
+        async function finalizeContract(e) {
+            const button = e.currentTarget;
+
+            if (!currentClientData) {
+                showNotification("Por favor, preencha e salve os dados do seu cliente primeiro.", "error");
+                document.querySelector('[data-tab="parties"]').click();
+                return;
+            }
+
+            if (!userId) {
+                showNotification("Erro de autenticação. A página será recarregada.", "error", 5000);
+                setTimeout(() => window.location.reload(), 5000);
+                return;
+            }
+
+            button.disabled = true;
+            document.getElementById('btn-text').classList.add('hidden');
+            document.getElementById('btn-spinner').classList.remove('hidden');
+
+            const signatureCanvas = document.getElementById('signature-canvas');
+            const emptyCanvas = document.createElement('canvas');
+            emptyCanvas.width = signatureCanvas.width; emptyCanvas.height = signatureCanvas.height;
+            if (signatureCanvas.toDataURL() === emptyCanvas.toDataURL()) {
+                showNotification("A assinatura do contratante (seu cliente) é obrigatória.", "error");
+                document.querySelector('[data-tab="signatures"]').click();
+                button.disabled = false;
+                document.getElementById('btn-text').classList.remove('hidden');
+                document.getElementById('btn-spinner').classList.add('hidden');
+                return;
+            }
+            const signatureDataURL = signatureCanvas.toDataURL('image/png');
+
+            try {
+                showNotification("Gerando PDF do contrato...", "info");
+                await generateContractPDF(currentClientData, signatureDataURL);
+                
+                showNotification("Salvando contrato no sistema...", "info");
+                
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const docId = currentClientData.cnpj.replace(/\D/g, '') + '_' + Date.now();
+                const contractPath = `artifacts/${appId}/users/${userId}/contracts`;
+                
+                const contractData = {
+                    ...currentClientData,
+                    planName: selectedPlan.name,
+                    planPriceText: selectedPlan.priceText,
+                    signedAt: new Date().toISOString(),
+                    signature: signatureDataURL
+                };
+                
+                await setDoc(doc(db, contractPath, docId), contractData);
+                
+                showNotification("Contrato salvo! Redirecionando para pagamento...", "success");
+                
+                setTimeout(() => {
+                    showCheckout();
+                }, 1500);
+
+            } catch (error) {
+                console.error("Erro ao finalizar contrato:", error);
+                showNotification(`Erro: ${error.message}`, "error", 6000);
+            } finally {
+                button.disabled = false;
+                document.getElementById('btn-text').classList.remove('hidden');
+                document.getElementById('btn-spinner').classList.add('hidden');
+            }
+        }
+
+        function showCheckout() {
+            mainContent.classList.add('hidden');
+            contractSection.classList.add('hidden');
+            
+            const summarySpan = document.getElementById('checkout-summary').querySelector('span');
+            if (summarySpan) {
+                summarySpan.textContent = selectedPlan.name;
+            }
+            
+            const pixContainer = document.getElementById('pix-container');
+            const paymentLink = selectedPlan.checkoutLink;
+
+            if (paymentLink && pixContainer) {
+                pixContainer.innerHTML = `
+                    <h3 class="text-xl font-bold mb-4">Finalizar Pagamento da Gestão</h3>
+                    <p class="text-gray-400 mb-4">Aponte a câmera do seu celular para o QR Code ou clique no link abaixo para pagar.</p>
+                    <div class="flex flex-col items-center">
+                        <div class="bg-white p-2 rounded-lg inline-block shadow-lg">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(paymentLink)}" 
+                                 alt="QR Code de Pagamento" width="200" height="200" />
+                        </div>
+                        <div class="mt-6 w-full max-w-md">
+                            <label for="payment-link-input" class="block text-sm text-gray-400 mb-1 text-left">
+                                Link de Pagamento (Copia e Cola):
+                            </label>
+                            <div class="flex items-center">
+                                <input type="text" id="payment-link-input" 
+                                       class="bg-gray-800 text-gray-400 text-xs p-3 rounded-l-md w-full border border-gray-700" 
+                                       value="${paymentLink}" readonly>
+                                <button id="copy-payment-link-btn" 
+                                        class="bg-indigo-600 text-white p-3 rounded-r-md hover:bg-indigo-700" 
+                                        title="Copiar link de pagamento">
+                                    <svg xmlns="https://www.w3.org/2000/svg" class="h-5 w-5" fill="none" 
+                                         viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                              d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <a href="${paymentLink}" target="_blank" class="mt-4 cta-button inline-block w-full text-center bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg">
+                                Ir para o Pagamento
+                            </a>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <p class="text-gray-500 text-xs">
+                            Após o pagamento, envie o comprovante para nosso contato para darmos início à estratégia.
+                        </p>
+                    </div>
+                `;
+                
+                const copyButton = document.getElementById('copy-payment-link-btn');
+                const linkInput = document.getElementById('payment-link-input');
+                if (copyButton && linkInput) {
+                    copyButton.addEventListener('click', () => {
+                        linkInput.select();
+                        linkInput.setSelectionRange(0, 99999);
+                        try {
+                            document.execCommand('copy');
+                            showNotification("Link de pagamento copiado!", "success");
+                        } catch (err) {
+                            showNotification("Erro ao copiar. Por favor, copie manualmente.", "error");
+                        }
+                        window.getSelection().removeAllRanges();
+                    });
+                }
+            }
+
+            checkoutSection.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeFirebase();
+            
+            document.querySelectorAll('button[data-plan]').forEach(button => {
+                button.addEventListener('click', () => setupContract(button.getAttribute('data-plan')));
+            });
+
+            document.getElementById('back-to-proposal-btn').addEventListener('click', () => {
+                checkoutSection.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                window.scrollTo({ top: document.getElementById('pricing').offsetTop, behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
