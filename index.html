@@ -390,7 +390,7 @@
                 <!-- Term & Termination -->
                 <section id="term" class="tab-content hidden prose max-w-none text-gray-300"><h2 class="text-indigo-400">CLÁUSULA 3 – PRAZO E RESCISÃO</h2><p>Este contrato tem vigência mensal, renovado automaticamente. A rescisão por qualquer uma das partes pode ser feita a qualquer momento, com aviso prévio de 7 dias antes da data de renovação, sem multas.</p></section>
                 <!-- Signatures -->
-                <section id="signatures" class="tab-content hidden prose max-w-none text-gray-300"><p>As partes, de pleno acordo, assinam o presente Contrato.</p><p id="signature-date-location" class="font-semibold">Blumenau/SC, ${new Date().toLocaleDateString('pt-BR')}</p><div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-12 text-center"><div><p class="text-lg">Assinatura do Contratante:</p><div class="mt-4 flex flex-col items-center"><canvas id="signature-canvas" class="signature-canvas w-full max-w-sm h-32 rounded-md"></canvas><button id="clear-signature-btn" class="mt-2 text-sm text-gray-400 hover:text-white">Limpar</button></div></div><div><p class="text-lg">Assinatura do Contratado:</p><div class="mt-4 text-2xl font-serif italic text-indigo-300">ROI-360</div></div></div><div class="text-center mt-12"><button id="proceed-to-checkout-btn" class="cta-button inline-flex items-center bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-bold text-lg px-10 py-4 rounded-lg"><span id="btn-text">Assinar, Gerar PDF e Pagar</span><div id="btn-spinner" class="hidden spinner w-5 h-5 border-2 border-white border-t-transparent rounded-full ml-3"></div></button></div></section>
+                <section id="signatures" class="tab-content hidden prose max-w-none text-gray-300"><p>As partes, de pleno acordo, assinam o presente Contrato.</p><p id="signature-date-location" class="font-semibold">Blumenau/SC, 21 de agosto de 2025</p><div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-12 text-center"><div><p class="text-lg">Assinatura do Contratante:</p><div class="mt-4 flex flex-col items-center"><canvas id="signature-canvas" class="signature-canvas w-full max-w-sm h-32 rounded-md"></canvas><button id="clear-signature-btn" class="mt-2 text-sm text-gray-400 hover:text-white">Limpar</button></div></div><div><p class="text-lg">Assinatura do Contratado:</p><div class="mt-4 text-2xl font-serif italic text-indigo-300">ROI-360</div></div></div><div class="text-center mt-12"><button id="proceed-to-checkout-btn" class="cta-button inline-flex items-center bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-bold text-lg px-10 py-4 rounded-lg"><span id="btn-text">Assinar, Gerar PDF e Pagar</span><div id="btn-spinner" class="hidden spinner w-5 h-5 border-2 border-white border-t-transparent rounded-full ml-3"></div></button></div></section>
             `;
 
             document.querySelectorAll('#contract-tabs .tab-button').forEach(tab => {
@@ -534,7 +534,7 @@
 
             checkPageBreak(60);
             y += lineSpacing * 2;
-            const dateText = `Blumenau/SC, ${new Date().toLocaleDateString('pt-BR')}.`;
+            const dateText = `Blumenau/SC, 21 de agosto de 2025.`;
             doc.text(dateText, doc.internal.pageSize.width / 2, y, { align: 'center' });
             y += lineSpacing * 4;
 
