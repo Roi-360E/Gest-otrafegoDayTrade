@@ -275,7 +275,7 @@
     <script type="module">
         // Firebase Imports
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         let db, auth, userId;
@@ -314,7 +314,6 @@
         }
 
         async function initializeFirebase() {
-            // UPDATED FIREBASE CONFIG
             const firebaseConfig = {
               apiKey: "AIzaSyB8niImMn0ov6v565mpaWeA7F5Mv07mDT8",
               authDomain: "daytrade-688b4.firebaseapp.com",
@@ -326,7 +325,6 @@
             };
 
             try {
-                // The logic now directly uses your provided config, ignoring the __firebase_config variable
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
@@ -343,20 +341,13 @@
                     } else {
                         userId = null;
                         console.log("User is signed out.");
-                        // Attempt to sign in anonymously if no user is found
-                        signInAnonymously(auth).catch(error => {
-                             console.error("Anonymous sign-in failed:", error);
-                             showNotification("Não foi possível iniciar uma sessão segura.", "error", 6000);
-                        });
+                        showNotification("Não foi possível iniciar uma sessão segura. Por favor, recarregue a página.", "error", 6000);
                     }
                 });
+                
+                // **FIX:** Force anonymous sign-in to avoid token mismatch issues.
+                await signInAnonymously(auth);
 
-                // This part is for environments that might provide a token, but will fall back to anonymous sign-in
-                if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
-                    await signInWithCustomToken(auth, window.__initial_auth_token);
-                } else if (!auth.currentUser) {
-                    await signInAnonymously(auth);
-                }
             } catch (error) {
                 console.error("Firebase initialization failed:", error);
                 showNotification("Erro ao conectar com o sistema de contratos.", "error");
@@ -623,20 +614,19 @@
                 
                 await setDoc(doc(db, contractPath, docId), contractData);
                 
-                showNotification("Contrato salvo! Redirecionando para pagamento...", "success");
+                showNotification("Contrato salvo! Redirecionando para pagamento em 3 segundos...", "success", 3000);
                 
                 setTimeout(() => {
-                    showCheckout();
-                }, 1500);
+                    window.location.href = selectedPlan.checkoutLink;
+                }, 3000);
 
             } catch (error) {
                 console.error("Erro ao finalizar contrato:", error);
                 showNotification(`Erro: ${error.message}`, "error", 6000);
-            } finally {
                 button.disabled = false;
                 document.getElementById('btn-text').classList.remove('hidden');
                 document.getElementById('btn-spinner').classList.add('hidden');
-            }
+            } 
         }
 
         function showCheckout() {
