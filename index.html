@@ -297,7 +297,7 @@
                     "Alinhamento Estratégico Contínuo via WhatsApp"
                 ],
                 buttonText: "Contratar Gestão de Tráfego",
-                checkoutLink: "https://invoice.infinitepay.io/plans/empreendimentosroi360/NpUkdtvkf" // <-- LINK ATUALIZADO
+                checkoutLink: "https://invoice.infinitepay.io/plans/empreendimentosroi360/NpUkdtvkf"
             }
         };
 
@@ -314,21 +314,19 @@
         }
 
         async function initializeFirebase() {
-            const FALLBACK_CONFIG = {
-                apiKey: "AIzaSyAZmxW3HBCmvXeUR8cmszIWXmUM-2-9ueo",
-                authDomain: "contrato-839eb.firebaseapp.com",
-                projectId: "contrato-839eb",
-                storageBucket: "contrato-839eb.appspot.com",
-                messagingSenderId: "257509711471",
-                appId: "1:257509711471:web:bcd069639d845fd88db79a",
-                measurementId: "G-YGDLSEV3H4"
+            // UPDATED FIREBASE CONFIG
+            const firebaseConfig = {
+              apiKey: "AIzaSyB8niImMn0ov6v565mpaWeA7F5Mv07mDT8",
+              authDomain: "daytrade-688b4.firebaseapp.com",
+              projectId: "daytrade-688b4",
+              storageBucket: "daytrade-688b4.firebasestorage.app",
+              messagingSenderId: "942830141130",
+              appId: "1:942830141130:web:aec1559f3a232ab0b1be33",
+              measurementId: "G-QW8E7X5WBH"
             };
 
             try {
-                const firebaseConfig = typeof window.__firebase_config !== 'undefined'
-                    ? JSON.parse(window.__firebase_config)
-                    : FALLBACK_CONFIG;
-
+                // The logic now directly uses your provided config, ignoring the __firebase_config variable
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
@@ -345,13 +343,18 @@
                     } else {
                         userId = null;
                         console.log("User is signed out.");
-                        showNotification("Não foi possível autenticar a sessão. Tente recarregar a página.", "error", 6000);
+                        // Attempt to sign in anonymously if no user is found
+                        signInAnonymously(auth).catch(error => {
+                             console.error("Anonymous sign-in failed:", error);
+                             showNotification("Não foi possível iniciar uma sessão segura.", "error", 6000);
+                        });
                     }
                 });
 
+                // This part is for environments that might provide a token, but will fall back to anonymous sign-in
                 if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
                     await signInWithCustomToken(auth, window.__initial_auth_token);
-                } else {
+                } else if (!auth.currentUser) {
                     await signInAnonymously(auth);
                 }
             } catch (error) {
