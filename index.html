@@ -208,6 +208,7 @@
                             <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Otimização Contínua para Vendas</li>
                             <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Relatórios de ROI (Retorno/Investimento)</li>
                             <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Alinhamento Estratégico Contínuo</li>
+                            <li class="flex items-start"><span class="text-indigo-500 mr-3 mt-1">✓</span> Execução da estratégia via bot do Telegram</li>
                         </ul>
                         <button data-plan="roi_360_vip" class="cta-button w-full text-center bg-gradient-to-r from-indigo-600 to-purple-700 text-white font-bold py-3 px-8 rounded-lg mt-auto" disabled>
                             Inicializando...
@@ -279,17 +280,19 @@
                 name: "Plano de Gestão VIP", 
                 priceText: "R$1.200/mês", 
                 checkoutPrice: 1200.00, 
-                financialClause: "O CONTRATANTE (seu cliente) pagará ao CONTRATADO (ROI-360) o valor mensal de <strong>R$1.200,00 (mil e duzentos reais)</strong> pela gestão de tráfego. O investimento em anúncios é de responsabilidade do CONTRATANTE.", 
+                financialClause: "O CONTRATANTE (seu cliente) pagará ao CONTRATADO (ROI-360) o valor mensal de <strong>R$1.200,00 (mil e duzentos reais)</strong> pela gestão de tráfego. O investimento em anúncios é de responsabilidade do CONTRATANTE.",
+                refundClause: "O CONTRATANTE declara estar ciente de que, por se tratar de um serviço de prestação contínua e alocação de tempo e recursos, o valor pago referente à mensalidade da gestão de tráfego não será devolvido sob nenhuma hipótese após o início da prestação dos serviços no ciclo vigente.",
                 services: [
                     "Estratégia de Funil de Venda Direta",
                     "Gestão de Anúncios Focada em Conversão (Instagram & Facebook)",
                     "Copywriting e Criativos de Alta Performance",
                     "Otimização Contínua para Vendas",
                     "Relatórios de ROI (Retorno Sobre o Investimento)",
-                    "Alinhamento Estratégico Contínuo via WhatsApp"
+                    "Alinhamento Estratégico Contínuo via WhatsApp",
+                    "Execução da estratégia através de bot do Telegram. Ferramentas extras necessárias para a operação serão de total investimento do CONTRATANTE."
                 ],
                 buttonText: "Contratar Gestão de Tráfego",
-                checkoutLink: "https://mpago.li/1N2m3bW"
+                checkoutLink: "https://invoice.infinitepay.io/plans/empreendimentosroi360/3oUkhlVNF"
             }
         };
 
@@ -386,7 +389,7 @@
                 <!-- Services -->
                 <section id="services" class="tab-content hidden prose max-w-none text-gray-300"><h2 class="text-indigo-400">CLÁUSULA 1 – OBJETO</h2><p>O objeto é a prestação de serviços de Gestão de Tráfego Pago (Facebook/Instagram Ads) com o objetivo de gerar vendas diretas para o grupo VIP de Day Trade do CONTRATANTE. Os serviços incluem:</p><ul id="service-list" class="list-disc list-inside space-y-2">${selectedPlan.services.map(s => `<li>${s}</li>`).join('')}</ul></section>
                 <!-- Financial -->
-                <section id="financial" class="tab-content hidden prose max-w-none text-gray-300"><h2 class="text-indigo-400">CLÁUSULA 2 – VALOR E PAGAMENTO</h2><p>${selectedPlan.financialClause}</p></section>
+                <section id="financial" class="tab-content hidden prose max-w-none text-gray-300"><h2 class="text-indigo-400">CLÁUSULA 2 – VALOR E PAGAMENTO</h2><p>${selectedPlan.financialClause}</p><p class="mt-4">${selectedPlan.refundClause}</p></section>
                 <!-- Term & Termination -->
                 <section id="term" class="tab-content hidden prose max-w-none text-gray-300"><h2 class="text-indigo-400">CLÁUSULA 3 – PRAZO E RESCISÃO</h2><p>Este contrato tem vigência mensal, renovado automaticamente. A rescisão por qualquer uma das partes pode ser feita a qualquer momento, com aviso prévio de 7 dias antes da data de renovação, sem multas.</p></section>
                 <!-- Signatures -->
@@ -525,12 +528,14 @@
             };
             
             const financialClauseText = selectedPlan.financialClause.replace(/<strong>/g, '').replace(/<\/strong>/g, '');
+            const refundClauseText = selectedPlan.refundClause;
 
             addClause("CLÁUSULA PRIMEIRA - DO OBJETO", `O presente contrato tem como objeto a prestação de serviços de Gestão de Tráfego Pago com foco em conversão, conforme detalhado no ${selectedPlan.name}. Os serviços incluem: ${selectedPlan.services.join(', ')}.`);
             addClause("CLÁUSULA SEGUNDA - DO VALOR E DA FORMA DE PAGAMENTO", financialClauseText);
-            addClause("CLÁUSULA TERCEIRA - DO PRAZO E DA RESCISÃO", "Este contrato tem vigência mensal, renovado automaticamente. A rescisão por qualquer uma das partes pode ser feita a qualquer momento, com aviso prévio de 7 dias antes da data de renovação, sem multas.");
-            addClause("CLÁUSULA QUARTA - DAS OBRIGAÇÕES", "O CONTRATADO se compromete a prestar os serviços com zelo e profissionalismo. O CONTRATANTE se compromete a fornecer as informações e acessos necessários e a realizar os pagamentos pontualmente.");
-            addClause("CLÁUSULA QUINTA - DO FORO", "Fica eleito o foro da comarca de Blumenau/SC para dirimir quaisquer controvérsias oriundas do presente contrato.");
+            addClause("CLÁUSULA TERCEIRA - DA NÃO DEVOLUÇÃO", refundClauseText);
+            addClause("CLÁUSULA QUARTA - DO PRAZO E DA RESCISÃO", "Este contrato tem vigência mensal, renovado automaticamente. A rescisão por qualquer uma das partes pode ser feita a qualquer momento, com aviso prévio de 7 dias antes da data de renovação, sem multas.");
+            addClause("CLÁUSULA QUINTA - DAS OBRIGAÇÕES", "O CONTRATADO se compromete a prestar os serviços com zelo e profissionalismo. O CONTRATANTE se compromete a fornecer as informações e acessos necessários e a realizar os pagamentos pontualmente.");
+            addClause("CLÁUSULA SEXTA - DO FORO", "Fica eleito o foro da comarca de Blumenau/SC para dirimir quaisquer controvérsias oriundas do presente contrato.");
 
             checkPageBreak(60);
             y += lineSpacing * 2;
